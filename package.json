@@ -2,13 +2,23 @@
   "name": "migrationguard-monorepo",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "workspaces": [
     "packages/*",
     "apps/*",
     "cli"
   ],
   "scripts": {
-    "build": "npm run generate --workspace=@migrationguard/poc-app && npm run generate --workspace=@migrationguard/server && tsc -b && npm run build --workspace=@abhinavsaha24/migrationguard",
+    "postinstall": "npm run generate --workspace=@migrationguard/server",
+    "build": "npm run generate --workspace=@migrationguard/poc-app && npm run generate --workspace=@migrationguard/server && tsc -b && npm run build --workspace=@abhinavsaha24/migrationguard && npm run build --workspace=@migrationguard/frontend",
+    "build:vercel": "npm run build --workspace=@migrationguard/core && npm run build --workspace=@migrationguard/repair-planner && npm run build --workspace=@migrationguard/server && npm run build --workspace=@migrationguard/frontend",
+    "deploy:local": "npm run build && docker compose up -d --build",
+    "deploy:local:down": "docker compose down",
+    "deploy:local:logs": "docker compose logs -f",
+    "tunnel": "docker run -d --name migrationguard-tunnel --restart unless-stopped cloudflare/cloudflared:latest tunnel --no-autoupdate --protocol http2 --url http://host.docker.internal:8080 && docker logs -f migrationguard-tunnel",
+    "tunnel:stop": "docker rm -f migrationguard-tunnel",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",

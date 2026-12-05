@@ -22,13 +22,50 @@ export async function buildApp(): Promise<FastifyInstance> {
     },
   });
 
-  const origin = process.env.FRONTEND_ORIGIN;
-  if (!origin) {
+  const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  const rawOrigins = process.env.FRONTEND_ORIGIN
+    ? process.env.FRONTEND_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+    : [];
+  const explicitOrigins = rawOrigins.filter((o) => o !== '*' && !o.includes('*'));
+
+  if (process.env.VERCEL_URL) {
+    explicitOrigins.push(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    explicitOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+
+  let allowedOrigin:
+    | boolean
+    | string
+    | RegExp
+    | Array<string | RegExp>
+    | ((origin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => void) = false;
+
+  if (!isProduction && rawOrigins.includes('*')) {
+    allowedOrigin = true;
+  } else if (explicitOrigins.length > 0) {
+    if (isProduction && rawOrigins.some((o) => o === '*' || o.includes('*'))) {
+      app.log.warn('Wildcard CORS origin is disallowed in production; using explicit origins only.');
+    }
+    const allowedSet = new Set(explicitOrigins);
+    allowedOrigin = (reqOrigin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => {
+      if (
+        !reqOrigin ||
+        allowedSet.has(reqOrigin) ||
+        (!isProduction && reqOrigin.endsWith('.trycloudflare.com'))
+      ) {
+        cb(null, true);
+      } else {
+        cb(null, false);
+      }
+    };
+  } else {
     app.log.warn('FRONTEND_ORIGIN not set, CORS restricted to empty.');
   }
 
   await app.register(cors, {
-    origin: origin || false,
+    origin: allowedOrigin,
   });
 
   await app.register(rateLimit as any, {

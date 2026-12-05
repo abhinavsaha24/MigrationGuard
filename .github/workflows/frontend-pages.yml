@@ -34,7 +34,8 @@ jobs:
       - name: Build frontend
         run: npm run build --workspace=@migrationguard/frontend
         env:
-          VITE_API_URL: https://migrationguard.abhinavsaha.me
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_BASE_PATH: /MigrationGuard/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

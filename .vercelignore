@@ -1,0 +1,8 @@
+benchmark/
+fixtures/
+reports/
+scratch/
+node_modules/
+.env
+.env.*
+!.env.example

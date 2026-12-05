@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "apps/frontend/dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "node_modules/.prisma/client/**",
+      "excludeFiles": "{apps/frontend/**,apps/poc-app/**,cli/**,benchmark/**,fixtures/**,docs/**,scripts/**,packages/sandbox/**,packages/benchmark-runner/**,packages/migration-engine/**,packages/mutation-engine/**,packages/application-runner/**,packages/workload/**,packages/matrix-engine/**,packages/evidence/**,packages/compatibility/**}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
