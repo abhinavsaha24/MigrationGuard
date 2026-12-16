@@ -1,10 +1,12 @@
 # MigrationGuard
 
-MigrationGuard is a dynamic, application-aware database migration verification engine. Unlike static analysis tools (e.g., Atlas or Prisma Migrate), MigrationGuard verifies migration safety by executing the actual application workload against isolated pre- and post-migration database states in an ephemeral Docker sandbox. This guarantees backward compatibility during rolling and zero-downtime deployments.
+MigrationGuard is a team project that checks whether an application still serves representative requests during a PostgreSQL schema rollout. It runs the requests against four combinations of application and schema versions in isolated containers. It can catch failures in the workloads it runs; it cannot guarantee compatibility for untested requests or production traffic.
 
-Production Dashboard: [https://migrationguard.abhinavsaha.me](https://migrationguard.abhinavsaha.me)
+## Start with one failure
 
----
+A checked-in example moves values from `users.name` to `users.full_name` and removes the original column. The verification runs `GET /users/1` through the compatibility matrix. The old app against the new schema is the combination to inspect: a successful data backfill does not make the old column reference valid.
+
+**Requirements:** Node.js 22, npm, and a running Docker daemon. See [Quick Start & Verification](#quick-start--verification) for the commands. An intentionally incompatible case is expected to return a failure verdict; a runner or infrastructure failure is not the same result.
 
 ## Architecture
 
@@ -33,7 +35,7 @@ Migration Failure → Evidence Context → Deterministic Repair Planner → Repa
 2. **AI Provider Abstraction**: LLMs explain evidence and proposals in human language behind strict read-only, allowlisted tools with object-level authorization (IDOR prevention) and prompt injection sanitization. AI is strictly explanatory and can never alter a verdict or fabricate runtime evidence.
 3. **Zero Silent Edits**: Neither `verify` nor `repair --show` touches project files. Modifications occur only with explicit user authority approval (`--approve` or `--yes`).
 4. **Cryptographic Staleness Check**: Repair proposals are bound to the SHA-256 digest of the source schema. If files change before approval, application is safely rejected.
-5. **Mandatory Post-Repair Re-Verification**: Applying a repair automatically triggers an independent 4-cell matrix execution to verify full compatibility.
+5. **Mandatory Post-Repair Re-Verification**: Applying a repair automatically triggers an independent 4-cell matrix execution to check the configured workload again.
 
 ---
 
@@ -76,8 +78,7 @@ View results, matrix states, and database exception traces on the hosted web con
 
 MigrationGuard was evaluated against an explicit ground truth matrix comparing its dynamic causal analysis against static schema linters.
 
-- **Benchmark Evaluation**: MigrationGuard achieved **100% Precision** and **100% Recall** (F1 = 1.00) across structural fault scenarios, successfully isolating destructive changes while passing safe additive migrations.
-- **Limitation Statement (n=5)**: The evaluation utilized a controlled dataset (n=5) covering safe column additions, type narrowing, and destructive drops. While achieving high precision within this benchmark suite, this does not imply generalized 100% accuracy on arbitrary external database topologies.
+The checked-in benchmark reports **1.00 precision and recall on five controlled cases**. The cases demonstrate behavior on selected additive and destructive changes, not a general accuracy estimate. See the [results](docs/benchmark/RESULTS.md) and [ground truth](docs/benchmark/GROUND-TRUTH.md).
 
 Run the benchmark suite:
 
