@@ -43,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22.22.0'
           cache: 'npm'
 
       - name: Install dependencies
@@ -84,13 +84,7 @@ jobs:
         # - Fault category must strictly be DESTRUCTIVE_RENAME with CONFIRMED confidence.
         # - Evidence must contain expected missing column failure detail.
         # - Any unexpected crash, missing matrix state, or divergence fails the CI step.
-        run: |
-          set +e
-          npm run verify > output.txt 2>&1
-          exit_code=$?
-          set -e
-          cat output.txt
-          node scripts/ci-assert-verify.js "$exit_code" output.txt
+        run: npm run verify:fixture
 
       - name: Install Benchmark Dependencies
         run: |
