@@ -24,9 +24,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "npm run verify --workspace=@abhinavsaha24/migrationguard",
+    "verify:fixture": "node scripts/ci-assert-verify.js --run-fixture",
     "benchmark": "npm run benchmark --workspace=@abhinavsaha24/migrationguard",
     "experiment:mutate": "node cli/dist/mutate.js",
-    "ci:verify": "npm run build && npm run lint && npm run format:check && npm run test && (npm run verify || true) && npm run benchmark && npm run experiment:mutate"
+    "ci:verify": "npm run build && npm run lint && npm run format:check && npm run test && npm run verify:fixture && npm run benchmark && npm run experiment:mutate"
   },
   "devDependencies": {
     "@eslint/js": "^9.10.0",

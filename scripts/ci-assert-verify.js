@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -182,19 +183,46 @@ async function runCli() {
   const exitCodeArg = process.argv[2];
   const outputFileArg = process.argv[3];
 
-  if (exitCodeArg === undefined) {
-    console.error('Usage: node scripts/ci-assert-verify.js <exit_code> [output_file]');
-    process.exit(1);
-  }
-
-  const exitCode = parseInt(exitCodeArg, 10);
-  let outputText = '';
-  if (outputFileArg && fs.existsSync(outputFileArg)) {
-    outputText = fs.readFileSync(outputFileArg, 'utf-8');
-  }
-
   try {
-    const result = assertVerificationResult({ exitCode, outputText });
+    let input;
+    if (exitCodeArg === '--run-fixture') {
+      const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+      const fixtureStart = Date.now();
+      const run = spawnSync(process.execPath, ['cli/dist/index.js', 'verify'], {
+        cwd: repoRoot,
+        encoding: 'utf-8',
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      const stdout = run.stdout ?? '';
+      process.stdout.write(stdout);
+      process.stderr.write(run.stderr ?? '');
+      if (run.error) throw run.error;
+      if (run.status !== 1) assertVerificationResult({ exitCode: run.status, outputText: stdout });
+
+      // Read only the report named by this invocation, not a previous run's latest file.
+      const matches = [...stdout.matchAll(/^reports\/(MG-VERIFY-(\d+)\.json)\r?$/gm)];
+      if (matches.length !== 1 || Number(matches[0][2]) < fixtureStart) {
+        throw new Error('The fixture did not name exactly one fresh JSON report.');
+      }
+      const report = JSON.parse(
+        fs.readFileSync(path.join(repoRoot, 'reports', matches[0][1]), 'utf-8'),
+      );
+      if (`${report.runId}.json` !== matches[0][1]) {
+        throw new Error('The fixture report run ID does not match the path in its output.');
+      }
+      input = { exitCode: run.status, outputText: stdout, report };
+    } else {
+      if (!/^\d+$/.test(exitCodeArg ?? '')) {
+        throw new Error(
+          'Usage: node scripts/ci-assert-verify.js --run-fixture | <exit_code> [output_file]',
+        );
+      }
+      input = {
+        exitCode: Number(exitCodeArg),
+        outputText: outputFileArg ? fs.readFileSync(outputFileArg, 'utf-8') : '',
+      };
+    }
+    const result = assertVerificationResult(input);
     console.log(
       `\n[CI-ASSERT SUCCESS] MigrationGuard verification strictly matched expected benchmark contract:`,
     );

@@ -24,7 +24,9 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
   const rawOrigins = process.env.FRONTEND_ORIGIN
-    ? process.env.FRONTEND_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+    ? process.env.FRONTEND_ORIGIN.split(',')
+        .map((o) => o.trim())
+        .filter(Boolean)
     : [];
   const explicitOrigins = rawOrigins.filter((o) => o !== '*' && !o.includes('*'));
 
@@ -40,16 +42,22 @@ export async function buildApp(): Promise<FastifyInstance> {
     | string
     | RegExp
     | Array<string | RegExp>
-    | ((origin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => void) = false;
+    | ((origin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => void) =
+    false;
 
   if (!isProduction && rawOrigins.includes('*')) {
     allowedOrigin = true;
   } else if (explicitOrigins.length > 0) {
     if (isProduction && rawOrigins.some((o) => o === '*' || o.includes('*'))) {
-      app.log.warn('Wildcard CORS origin is disallowed in production; using explicit origins only.');
+      app.log.warn(
+        'Wildcard CORS origin is disallowed in production; using explicit origins only.',
+      );
     }
     const allowedSet = new Set(explicitOrigins);
-    allowedOrigin = (reqOrigin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => {
+    allowedOrigin = (
+      reqOrigin: string | undefined,
+      cb: (err: Error | null, allow: boolean) => void,
+    ) => {
       if (
         !reqOrigin ||
         allowedSet.has(reqOrigin) ||

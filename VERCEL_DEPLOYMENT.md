@@ -31,21 +31,21 @@ When importing `abhinavsaha24/MigrationGuard` into Vercel:
 
 Configure these in **Vercel Dashboard → Project → Settings → Environment Variables** (for Production & Preview):
 
-| Variable | Required | Example / Notes |
-|---|---|---|
-| `DATABASE_URL` | **Yes** | Neon **pooled** connection string (`...-pooler...aws.neon.tech/neondb?sslmode=require`) |
-| `JWT_SECRET` | **Yes** | Strong random secret (32+ characters) |
-| `AWS_ACCESS_KEY_ID` | **Yes** | Cloudflare R2 or AWS S3 Access Key ID |
-| `AWS_SECRET_ACCESS_KEY` | **Yes** | Cloudflare R2 or AWS S3 Secret Access Key |
-| `AWS_ENDPOINT` | **Yes (R2)** | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` (omit for standard AWS S3) |
-| `AWS_REGION` | **Yes** | `auto` for Cloudflare R2, or AWS region (e.g., `us-east-1`) |
-| `S3_BUCKET` | **Yes** | Bucket name (e.g., `migrationguard-evidence`) |
-| `FRONTEND_ORIGIN` | Optional | Comma-separated explicitly authorized origins (e.g., `https://your-app.vercel.app`). Wildcards (`*`) are disallowed in production; deployment's own `VERCEL_URL` / `VERCEL_PROJECT_PRODUCTION_URL` are allowed |
-| `VITE_BASE_PATH` | Optional | Leave unset or `/` for Vercel (`/MigrationGuard/` for GitHub Pages) |
-| `VITE_API_URL` | Optional | Leave empty for same-origin `/api/*` requests on Vercel |
-| `AI_ENABLED` | Optional | `true` or `false` (falls back gracefully to deterministic `MockProvider` if key omitted) |
-| `GEMINI_API_KEY` | Optional | Google Gemini API key for AI assistant explanations |
-| `GEMINI_MODEL` | Optional | e.g. `gemini-2.5-flash` |
+| Variable                | Required     | Example / Notes                                                                                                                                                                                                |
+| ----------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | **Yes**      | Neon **pooled** connection string (`...-pooler...aws.neon.tech/neondb?sslmode=require`)                                                                                                                        |
+| `JWT_SECRET`            | **Yes**      | Strong random secret (32+ characters)                                                                                                                                                                          |
+| `AWS_ACCESS_KEY_ID`     | **Yes**      | Cloudflare R2 or AWS S3 Access Key ID                                                                                                                                                                          |
+| `AWS_SECRET_ACCESS_KEY` | **Yes**      | Cloudflare R2 or AWS S3 Secret Access Key                                                                                                                                                                      |
+| `AWS_ENDPOINT`          | **Yes (R2)** | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` (omit for standard AWS S3)                                                                                                                                     |
+| `AWS_REGION`            | **Yes**      | `auto` for Cloudflare R2, or AWS region (e.g., `us-east-1`)                                                                                                                                                    |
+| `S3_BUCKET`             | **Yes**      | Bucket name (e.g., `migrationguard-evidence`)                                                                                                                                                                  |
+| `FRONTEND_ORIGIN`       | Optional     | Comma-separated explicitly authorized origins (e.g., `https://your-app.vercel.app`). Wildcards (`*`) are disallowed in production; deployment's own `VERCEL_URL` / `VERCEL_PROJECT_PRODUCTION_URL` are allowed |
+| `VITE_BASE_PATH`        | Optional     | Leave unset or `/` for Vercel (`/MigrationGuard/` for GitHub Pages)                                                                                                                                            |
+| `VITE_API_URL`          | Optional     | Leave empty for same-origin `/api/*` requests on Vercel                                                                                                                                                        |
+| `AI_ENABLED`            | Optional     | `true` or `false` (falls back gracefully to deterministic `MockProvider` if key omitted)                                                                                                                       |
+| `GEMINI_API_KEY`        | Optional     | Google Gemini API key for AI assistant explanations                                                                                                                                                            |
+| `GEMINI_MODEL`          | Optional     | e.g. `gemini-2.5-flash`                                                                                                                                                                                        |
 
 ---
 
